@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>移动端构建控制台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <section id="projectHomeView" class="view project-home-view" aria-labelledby="projectHomeTitle">
+      <header class="project-home-header">
+        <div>
+          <a class="brand project-home-brand" href="#/projects" aria-label="打包平台项目首页">
+            <span class="brand-mark" aria-hidden="true">D</span>
+            <span><strong>打包平台</strong><small>Build Console</small></span>
+          </a>
+          <p class="eyebrow">BUILD WORKSPACE</p>
+          <h1 id="projectHomeTitle">可打包项目</h1>
+          <p class="page-description">选择一个应用工程，进入专属构建控制台并配置打包环境。</p>
+        </div>
+        <button id="addProjectButton" class="primary-action" type="button">＋ 新增工程</button>
+      </header>
+      <div id="projectHomeMessage" class="project-home-message loading" role="status">正在读取可打包项目…</div>
+      <button id="retryProjectsButton" class="secondary project-retry" type="button" hidden>重新加载</button>
+      <div id="projectCards" class="project-list" aria-live="polite"></div>
+    </section>
+
+    <section id="buildDetailView" class="view" aria-labelledby="detailProjectName" hidden>
+    <div class="app-layout">
+      <aside id="appSidebar" class="app-sidebar">
+        <button class="brand sidebar-scroll" type="button" data-scroll-target="build-config" aria-label="移动端构建控制台首页">
+          <span class="brand-mark" aria-hidden="true">W</span>
+          <span><strong>WhiteBoard</strong><small>Build Console</small></span>
+        </button>
+        <nav class="sidebar-nav" aria-label="页面导航">
+          <button class="active" type="button" data-scroll-target="build-config"><span aria-hidden="true">◇</span>开始构建</button>
+          <button type="button" data-scroll-target="buildPipeline"><span aria-hidden="true">⌁</span>构建进度</button>
+          <button type="button" data-scroll-target="build-logs"><span aria-hidden="true">⌘</span>运行日志</button>
+          <button type="button" data-scroll-target="project-config"><span aria-hidden="true">⚙</span>工程配置</button>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="connection-dot" aria-hidden="true"></span>
+          本地构建服务
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar detail-topbar">
+          <div>
+            <button id="backToProjectsButton" class="secondary detail-breadcrumb" type="button">← 返回项目列表</button>
+            <p class="eyebrow">BUILD WORKSPACE</p>
+            <div class="detail-project-heading">
+              <h1 id="detailProjectName">移动端构建控制台</h1>
+              <span id="detailPlatformBadge" class="project-card-platform">Android</span>
+            </div>
+            <p class="page-description">当前工程与应用目标由项目路由固定，请选择环境后开始构建。</p>
+          </div>
+          <div class="build-actions">
+            <span class="status-badge" data-state="idle"><i aria-hidden="true"></i><span id="statusText">空闲</span></span>
+            <button id="buildButton" class="primary-action" type="button">开始构建</button>
+          </div>
+        </header>
+
+        <section class="summary-bar" aria-label="当前构建摘要">
+          <div><span>开始时间</span><strong id="startedAt">--</strong></div>
+          <div class="command-summary"><span>执行命令</span><code id="scriptPath">--</code></div>
+        </section>
+
+        <div id="build-config" class="workspace-grid">
+          <div class="workspace-primary">
+            <section class="card platform-card">
+              <div class="card-header">
+                <div><span class="step-label">01</span><h2>平台与环境</h2></div>
+              </div>
+              <nav class="tabs compatibility-controls" aria-label="打包平台" hidden>
+                <button id="androidTab" class="tab active" type="button" data-platform="android" hidden>Android</button>
+                <button id="iosTab" class="tab" type="button" data-platform="ios" hidden>iOS</button>
+              </nav>
+
+              <section id="androidPanel" class="tab-panel active">
+                <div class="form-grid single-row">
+                  <div class="field">
+                    <label for="androidVariantSelect">构建环境</label>
+                    <select id="androidVariantSelect">
+                      <option value="test">测试环境（Debug）</option>
+                      <option value="production">正式环境（Release）</option>
+                    </select>
+                  </div>
+                  <div class="code-field"><span>Gradle 任务</span><code id="androidGradleTask">:student:assembleDebug</code></div>
+                </div>
+              </section>
+
+              <section id="iosPanel" class="tab-panel">
+                <div class="form-grid ios-options">
+                  <div class="field">
+                    <label for="iosVariantSelect">构建环境</label>
+                    <select id="iosVariantSelect">
+                      <option value="test">测试包</option>
+                      <option value="production">正式包</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="iosMarketingVersion">App 版本号（可选）</label>
+                    <input id="iosMarketingVersion" inputmode="decimal" placeholder="例如 3.8.39" />
+                  </div>
+                  <div class="field">
+                    <label for="iosBuildNumber">构建号（可选）</label>
+                    <input id="iosBuildNumber" inputmode="numeric" placeholder="例如 3083900" />
+                  </div>
+                </div>
+              </section>
+            </section>
+
+            <section id="project-config" class="card project-section">
+              <div class="card-header">
+                  <div><span class="step-label">02</span><h2>当前打包工程</h2></div>
+              </div>
+              <p id="selectedProjectPath" class="path-copy">正在读取工程列表...</p>
+              <div class="form-grid compatibility-controls" hidden>
+                <div class="field">
+                  <label for="projectSelect">工程</label>
+                  <select id="projectSelect" hidden></select>
+                </div>
+                <div class="field">
+                  <label for="projectTargetSelect">打包目标</label>
+                  <select id="projectTargetSelect" hidden></select>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="workspace-secondary">
+            <section class="card git-card">
+              <div class="card-header">
+                <div><span class="step-label">03</span><h2>Git 快照</h2></div>
+                <div id="gitCommitPopover" class="commit-popover-anchor">
+                  <button id="refreshGitButton" class="icon-button" type="button" aria-label="执行 Git Pull Rebase 并刷新快照；悬停查看最近提交" aria-describedby="commitPopoverContent" title="Git Pull Rebase 并刷新">↻</button>
+                  <div id="commitPopoverContent" class="commit-popover" role="tooltip">
+                    <div class="commit-popover-title"><strong>最近 3 次提交</strong><span>当前分支</span></div>
+                    <ol id="recentCommits" class="recent-commits">
+                      <li class="commit-empty">正在读取提交记录...</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+              <p id="gitProject" class="path-copy">--</p>
+              <dl class="git-summary">
+                <div><dt>当前分支</dt><dd id="currentBranch">--</dd></div>
+                <div><dt>工作区</dt><dd id="worktreeState">--</dd></div>
+              </dl>
+              <form id="switchBranchForm" class="branch-form">
+                <label for="branchInput">切换目标分支</label>
+                <div class="inline-control">
+                  <input id="branchInput" name="branch" list="branchOptions" autocomplete="off" placeholder="选择本地或远程分支" />
+                  <datalist id="branchOptions"></datalist>
+                  <button id="switchBranchButton" class="secondary" type="submit">切换</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="card build-note">
+              <span class="note-icon" aria-hidden="true">i</span>
+              <div><strong>构建前检查</strong><p>请确认工作区状态和目标分支。iOS 构建会自动执行 pod install。</p></div>
+            </section>
+          </aside>
+        </div>
+
+        <section id="buildPipeline" class="card pipeline-card" data-phase="idle">
+          <div class="card-header pipeline-heading">
+            <div><span class="step-label">04</span><h2>构建进度</h2></div>
+            <span id="pipelineState" class="muted-copy">等待开始</span>
+          </div>
+          <ol class="pipeline-list">
+            <li class="pipeline-step" data-step="prepare"><i>1</i><span><strong>准备</strong><small>校验配置</small></span></li>
+            <li class="pipeline-step" data-step="dependencies"><i>2</i><span><strong>安装依赖</strong><small>Pod / Gradle</small></span></li>
+            <li class="pipeline-step" data-step="compile"><i>3</i><span><strong>编译归档</strong><small>Build / Archive</small></span></li>
+            <li class="pipeline-step" data-step="export"><i>4</i><span><strong>导出产物</strong><small>APK / IPA</small></span></li>
+            <li class="pipeline-step" data-step="upload"><i>5</i><span><strong>发布</strong><small>上传蒲公英</small></span></li>
+          </ol>
+        </section>
+
+        <section id="build-logs" class="log-section">
+          <div class="log-header">
+            <div><span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span><h2>运行日志</h2></div>
+            <div class="log-tools">
+              <button id="errorFilterButton" class="terminal-button" type="button" aria-pressed="false">仅看错误</button>
+              <button id="autoScrollToggle" class="terminal-button active" type="button" aria-pressed="true">自动滚动</button>
+              <button id="clearButton" class="terminal-button" type="button">清空</button>
+            </div>
+          </div>
+          <pre id="logOutput" aria-live="polite"><span class="empty-log">构建日志将在这里显示…</span></pre>
+        </section>
+
+        <section id="pgyerResult" class="pgyer-result" hidden>
+          <div class="release-copy">
+            <span class="success-mark" aria-hidden="true">✓</span>
+            <div><p class="eyebrow">DEPLOYMENT READY</p><h2>构建并发布成功</h2><p>使用手机扫码安装，或直接打开蒲公英下载页面。</p><a id="pgyerDownloadLink" target="_blank" rel="noopener noreferrer">打开安装页面 →</a></div>
+          </div>
+          <div class="qr-frame"><img id="pgyerQrCode" alt="蒲公英安装二维码" /></div>
+        </section>
+
+        <footer class="page-footer">WhiteBoard Build Console · 本地构建服务</footer>
+      </main>
+    </div>
+    </section>
+
+    <dialog id="projectDialog" class="project-dialog">
+      <form method="dialog" class="dialog-heading">
+        <div><p class="eyebrow">PROJECT DISCOVERY</p><h2>新增打包工程</h2><p>浏览系统目录或输入绝对路径，选择后自动识别工程。</p></div>
+        <button class="secondary compact" value="cancel" type="submit">关闭</button>
+      </form>
+      <div class="browser-toolbar">
+        <button id="browserParentButton" class="secondary" type="button">← 上一级</button>
+        <input id="browserCurrentPath" type="text" placeholder="输入绝对目录，例如 /Users/deng/Documents" aria-label="当前目录或手动输入目录">
+        <button id="browserGoButton" class="secondary" type="button">前往</button>
+        <button id="browserBackToProjectButton" class="secondary" type="button" hidden>返回工程配置</button>
+        <button id="detectProjectButton" type="button">识别当前目录</button>
+      </div>
+      <p id="projectDialogError" class="dialog-error" aria-live="assertive" hidden></p>
+      <div id="directoryList" class="directory-list"></div>
+      <section id="detectionResult" class="detection-result" hidden>
+        <h3>识别结果</h3>
+        <div id="projectCandidates"></div>
+        <div id="iosSchemeMapping" class="ios-scheme-mapping" hidden>
+          <label for="iosTestSchemeSelect">测试 Scheme</label><select id="iosTestSchemeSelect"></select>
+          <label for="iosProductionSchemeSelect">正式 Scheme</label><select id="iosProductionSchemeSelect"></select>
+        </div>
+        <section class="custom-build-config" aria-labelledby="customBuildConfigTitle">
+          <h3 id="customBuildConfigTitle">打包脚本</h3>
+          <div class="script-field">
+            <label for="defaultBuildScriptPath">默认打包脚本（必填）</label>
+            <div class="script-path-row">
+              <input id="defaultBuildScriptPath" readonly placeholder="请选择 .sh 脚本" />
+              <button id="selectDefaultBuildScriptButton" class="secondary" type="button" aria-label="选择默认打包脚本">选择脚本</button>
+              <button id="clearDefaultBuildScriptButton" class="secondary" type="button" aria-label="清除默认打包脚本">清除</button>
+            </div>
+          </div>
+          <div class="script-field">
+            <label for="testBuildScriptPath">测试脚本覆盖（可选）</label>
+            <div class="script-path-row">
+              <input id="testBuildScriptPath" readonly placeholder="默认使用默认打包脚本" />
+              <button id="selectTestBuildScriptButton" class="secondary" type="button" aria-label="选择测试打包脚本">选择脚本</button>
+              <button id="clearTestBuildScriptButton" class="secondary" type="button" aria-label="清除测试打包脚本">清除</button>
+            </div>
+          </div>
+          <div class="script-field">
+            <label for="productionBuildScriptPath">正式脚本覆盖（可选）</label>
+            <div class="script-path-row">
+              <input id="productionBuildScriptPath" readonly placeholder="默认使用默认打包脚本" />
+              <button id="selectProductionBuildScriptButton" class="secondary" type="button" aria-label="选择正式打包脚本">选择脚本</button>
+              <button id="clearProductionBuildScriptButton" class="secondary" type="button" aria-label="清除正式打包脚本">清除</button>
+            </div>
+          </div>
+          <div class="script-field">
+            <label for="customBuildEnv">自定义参数（每行一个 KEY=VALUE）</label>
+            <div class="build-env-editor">
+              <pre id="customBuildEnvPreview" aria-hidden="true"></pre>
+              <textarea id="customBuildEnv" rows="5" placeholder="KEY=VALUE&#10;API_HOST=https://example.com"></textarea>
+            </div>
+          </div>
+          <details id="buildParameterReference" class="build-parameter-reference">
+            <summary>脚本可用参数</summary>
+            <p>优先级：测试脚本覆盖 → 默认脚本；正式脚本覆盖 → 默认脚本。脚本固定通过 <code>/bin/bash</code> 执行。</p>
+            <h4>通用</h4>
+            <dl class="build-parameter-list">
+              <dt><code>BUILD_PLATFORM</code></dt><dd>当前平台：<code>android</code> 或 <code>ios</code>。</dd>
+              <dt><code>BUILD_ENV</code></dt><dd>当前环境：<code>test</code>（测试包）或 <code>production</code>（正式包）。</dd>
+              <dt><code>BUILD_PROJECT_ID</code></dt><dd>Dashboard 内部的工程唯一标识。</dd>
+              <dt><code>BUILD_PROJECT_NAME</code></dt><dd>新建工程时填写的显示名称。</dd>
+              <dt><code>BUILD_PROJECT_DIR</code></dt><dd>工程的绝对目录，例如 <code>/Users/deng/Documents/app</code>。</dd>
+              <dt><code>BUILD_GIT_ROOT</code></dt><dd>工程所属 Git 仓库的根目录；未识别到时等于工程目录。</dd>
+              <dt><code>BUILD_TARGET</code></dt><dd>本次构建目标：Android 为模块，iOS 为 Scheme。</dd>
+              <dt><code>BUILD_APP_TARGET</code></dt><dd>应用类型标识，例如学生端或老师端对应的目标值。</dd>
+              <dt><code>BUILD_OUTPUT_DIR</code></dt><dd>本次构建产物输出目录；脚本应把最终 APK、AAB 或 IPA 放到这里。</dd>
+              <dt><code>BUILD_MARKETING_VERSION</code></dt><dd>iOS 对外版本号，例如 <code>1.2.0</code>；未填写时为空。</dd>
+              <dt><code>BUILD_NUMBER</code></dt><dd>iOS 构建号，例如 <code>120</code>；未填写时为空。</dd>
+              <dt><code>PGYER_API_KEY</code></dt><dd>蒲公英上传 API Key，属于敏感值，脚本中不要输出到日志。</dd>
+            </dl>
+            <h4>Android兼容</h4>
+            <p class="parameter-group-note">仅 Android 构建有值，用于兼容已有打包脚本；iOS 构建时为空。</p>
+            <dl class="build-parameter-list">
+              <dt><code>ANDROID_PROJECT_DIR_OVERRIDE</code></dt><dd>Android 工程绝对目录，等同于 <code>BUILD_PROJECT_DIR</code>。</dd>
+              <dt><code>ANDROID_MODULE</code></dt><dd>选中的 Gradle 模块，例如 <code>:app</code>。</dd>
+              <dt><code>ANDROID_APP</code></dt><dd>选中的 Android 应用目标标识。</dd>
+              <dt><code>ANDROID_BUILD_VARIANT</code></dt><dd>构建环境：<code>test</code> 或 <code>production</code>。</dd>
+            </dl>
+            <h4>iOS兼容</h4>
+            <p class="parameter-group-note">仅 iOS 构建有值，用于兼容已有打包脚本；Android 构建时为空。</p>
+            <dl class="build-parameter-list">
+              <dt><code>IOS_PROJECT_DIR_OVERRIDE</code></dt><dd>iOS 工程绝对目录，等同于 <code>BUILD_PROJECT_DIR</code>。</dd>
+              <dt><code>IOS_SCHEME_OVERRIDE</code></dt><dd>当前环境选中的 Xcode Scheme。</dd>
+              <dt><code>IOS_APP</code></dt><dd>选中的 iOS 应用目标标识，例如学生端或老师端。</dd>
+              <dt><code>IOS_BUILD_VARIANT</code></dt><dd>构建环境：<code>test</code> 或 <code>production</code>。</dd>
+              <dt><code>IOS_RUN_POD_INSTALL</code></dt><dd>打包前是否执行 <code>pod install</code>：<code>true</code> 或 <code>false</code>。</dd>
+              <dt><code>IOS_MARKETING_VERSION</code></dt><dd>iOS 对外版本号，等同于 <code>BUILD_MARKETING_VERSION</code>。</dd>
+              <dt><code>IOS_BUILD_NUMBER</code></dt><dd>iOS 构建号，等同于 <code>BUILD_NUMBER</code>。</dd>
+            </dl>
+          </details>
+          <details id="buildScriptGuide" class="build-script-guide">
+            <summary>查看说明与示例</summary>
+            <div class="build-script-guide-content">
+              <section>
+                <h4>使用说明</h4>
+                <ol>
+                  <li><strong>默认脚本：</strong>每次打包都可使用，必须选择一个 <code>.sh</code> 文件。</li>
+                  <li><strong>测试/正式脚本：</strong>可选；填写后会在对应环境替代默认脚本，不填写则继续使用默认脚本。</li>
+                  <li><strong>脚本优先级：</strong>当前环境的测试/正式脚本优先，其次使用默认脚本。</li>
+                  <li><strong>自定义参数：</strong>每行填写一个 <code>KEY=VALUE</code>，例如 <code>API_HOST=https://example.com</code>；脚本中通过 <code>$API_HOST</code> 读取。</li>
+                  <li><strong>环境判断：</strong><code>BUILD_ENV=test</code> 表示测试包，<code>BUILD_ENV=production</code> 表示正式包。</li>
+                  <li><strong>执行结果：</strong>脚本由 <code>/bin/bash</code> 执行，正常结束需返回 0；任何命令失败应返回非零。不要在日志中打印密钥或 Token。</li>
+                </ol>
+                <p>完整参数可在上方“脚本可用参数”中查看。</p>
+              </section>
+              <p id="buildScriptGuideStatus" class="guide-status" aria-live="polite">展开后加载示例…</p>
+              <section class="script-example">
+                <div class="script-example-heading"><h4>Android 示例</h4><button id="copyAndroidBuildScriptButton" class="secondary compact" type="button" aria-label="复制 Android 打包脚本示例" disabled>复制 Android 示例</button></div>
+                <pre><code id="androidBuildScriptExample"></code></pre>
+              </section>
+              <section class="script-example">
+                <div class="script-example-heading"><h4>iOS 示例</h4><button id="copyIosBuildScriptButton" class="secondary compact" type="button" aria-label="复制 iOS 打包脚本示例" disabled>复制 iOS 示例</button></div>
+                <pre><code id="iosBuildScriptExample"></code></pre>
+              </section>
+            </div>
+          </details>
+        </section>
+        <div class="save-project-row">
+          <label for="newProjectName">工程显示名称</label>
+          <input id="newProjectName" maxlength="80" placeholder="自动生成，可修改" />
+          <button id="saveProjectButton" type="button">保存工程</button>
+        </div>
+      </section>
+    </dialog>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
