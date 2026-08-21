@@ -357,6 +357,11 @@ test("提供平板和手机响应式断点", () => {
   assert.ok(css.includes("@media (max-width: 640px)"), "缺少 640px 断点");
 });
 
+test("新增工程弹窗标题栏滚动时吸顶", () => {
+  assert.match(css, /\.dialog-heading\s*\{[^}]*position:\s*sticky[^}]*top:\s*0[^}]*z-index:/s);
+  assert.match(css, /\.dialog-heading\s*\{[^}]*background:\s*var\(--surface\)/s);
+});
+
 test("前端实现构建阶段和日志筛选状态", () => {
   for (const name of ["deriveBuildPhase", "renderPipeline", "autoScrollEnabled", "errorFilterEnabled"]) {
     assert.ok(app.includes(name), `缺少 ${name}`);

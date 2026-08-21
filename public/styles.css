@@ -217,7 +217,7 @@ textarea { width: 100%; min-width: 0; border: 1px solid var(--border-strong); bo
 
 .project-dialog { width: min(900px, calc(100vw - 32px)); max-height: min(820px, calc(100vh - 40px)); border: 1px solid var(--border); border-radius: 14px; padding: 0; overflow: auto; background: var(--surface); color: var(--text); box-shadow: 0 30px 80px rgb(0 0 0 / 24%); }
 .project-dialog::backdrop { background: rgb(9 9 11 / 50%); backdrop-filter: blur(2px); }
-.dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--border); padding: 20px; }
+.dialog-heading { position: sticky; top: 0; z-index: 10; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--border); background: var(--surface); padding: 20px; box-shadow: 0 5px 14px rgb(15 23 42 / 6%); }
 .dialog-heading p:last-child { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
 .browser-toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding: 14px 20px; }
 .browser-toolbar input { min-width: 0; font: 12px ui-monospace, monospace; }
